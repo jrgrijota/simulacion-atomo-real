@@ -95,16 +95,7 @@ body.theme-contrast .boton-zoom { background: #000; color: #fff; border-color: #
 .panel-ayuda kbd { font: 600 .85rem var(--font-fun); padding: 0 5px; border: 1.5px solid var(--line); border-radius: 5px; background: var(--hundido); color: var(--title); }
 .panel-ayuda { width: min(520px, calc(100vw - 24px)); }
 
-/* ── Aviso de la versión anterior (discreto, en el hueco central de la cabecera; se puede cerrar) ── */
 .barra-sup .botones-sup { grid-column: 3; justify-self: end; }
-.aviso-clasica {
-    grid-column: 2; display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 14px; border-radius: 999px;
-    background: var(--hundido); border: 1.5px solid var(--line); color: var(--muted); font: 500 .84rem system-ui, sans-serif; white-space: nowrap;
-}
-.aviso-clasica a { color: var(--accent); font-weight: 600; }
-.aviso-clasica small { font-size: .78rem; opacity: .85; }
-.aviso-clasica .boton-cerrar { flex: none; width: 26px; height: 26px; min-width: 0; padding: 0; font-size: .8rem; }
-@media (max-width: 1180px) { .aviso-clasica small { display: none; } }
 
 #canvas-container canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .sc-sello.sc-vertical { transform-origin: 50% 50%; }
@@ -140,7 +131,6 @@ body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px;
     .casilla.pesado { position: relative; width: auto; height: auto; top: auto; left: auto; margin: calc(var(--u) * 1.5); grid-row: 1; }
     .casilla.pesado-au { grid-column: 9; }
     .casilla.pesado-u { grid-column: 10; }
-    .aviso-clasica { grid-column: 1 / -1; grid-row: 2; justify-self: start; white-space: normal; }
     .barra-sup .botones-sup { grid-column: 2; }
 }
 body.theme-light .tabla-tira, body.theme-marca .tabla-tira { --paper: #d6e6f3; }

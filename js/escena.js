@@ -667,7 +667,6 @@ function setup() {
     alCambiar(true);
     fitCanvas();
     aplicarUrl();
-    iniciarAviso();
     if (window.ResizeObserver) new ResizeObserver(colocarSello).observe($('escena'));
     window.addEventListener('resize', colocarSello);
     setTimeout(colocarSello, 60);
@@ -864,13 +863,6 @@ function aplicarUrl() {
     if (esc) { ponerVista('escala'); if (aum) { S.aumento = aum; S.zoomLog = Math.log10(aum); marcarVista(); } }
 }
 
-// ═════════ AVISO DE LA VERSIÓN ANTERIOR ═════════
-function iniciarAviso() {
-    const a = $('aviso-clasica'); if (!a) return;
-    let visto = false; try { visto = localStorage.getItem('sim-atomo-real-aviso-clasica') === '1'; } catch (e) { /* nada */ }
-    a.hidden = visto;
-    $('aviso-cerrar').addEventListener('click', () => { a.hidden = true; try { localStorage.setItem('sim-atomo-real-aviso-clasica', '1'); } catch (e) { /* nada */ } });
-}
 
 // ═════════ SELLO simulaciencia.es ═════════
 function colocarSello() {
