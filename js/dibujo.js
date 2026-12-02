@@ -255,8 +255,9 @@ function mapaD(x, y, o) {
         T(gx + ww / 2, y + o.h - 9, i18n.t('protones (Z) →'), { fs: 14, w: 600, c: ink, a: 'middle', sys: true });
         grupo({ x: x + 16, y: gy + hh / 2, rot: -90 }, () => T(0, 0, i18n.t('neutrones (N) →'), { fs: 14, w: 600, c: ink, a: 'middle', sys: true }));
     } else {
-        T(gx + ww / 2, y + o.h - 4, i18n.t('protones (Z) →'), { fs: fsE, c: ink, a: 'middle', sys: true });
-        grupo({ x: x + 12, y: gy + hh / 2, rot: -90 }, () => T(0, 0, i18n.t('neutrones (N) →'), { fs: fsE, c: ink, a: 'middle', sys: true }));
+        // mapa en miniatura (se amplía con ⤢): sus ejes no se agrandan
+        T(gx + ww / 2, y + o.h - 4, i18n.t('protones (Z) →'), { fs: fsE, c: ink, a: 'middle', sys: true, fija: true });
+        grupo({ x: x + 12, y: gy + hh / 2, rot: -90 }, () => T(0, 0, i18n.t('neutrones (N) →'), { fs: fsE, c: ink, a: 'middle', sys: true, fija: true }));
     }
     const dentro = (z, n) => z >= z0 && z <= z1 && n >= n0 && n <= n1;
     if (o.desde && dentro(o.desde[0], o.desde[1])) {
