@@ -18,7 +18,7 @@ const SEMIVIDA_REAL = 2.5;           // s reales en los que, de media, se desint
 
 const S = {
     p: 6, n: 6, e: 6, tipos: [], marca: -1,
-    vista: 'ampliado', aumento: 1, zoomLog: 0,
+    vista: 'ampliado', modo: 'orbitas', aumento: 1, zoomLog: 0,
     ultimo: null,                    // última partícula cambiada: 'p', 'n', 'e', 'tabla', 'des'
     evento: null,                    // { tipo: 'elemento' | 'des', t0, … } hasta el siguiente cambio
     sello: null,                     // { t, sub, t0 }
@@ -154,7 +154,7 @@ function construir(p, n, e, origen = 'tabla') {
     alCambiar();
 }
 function reiniciar() {
-    S.vista = 'ampliado'; S.aumento = 1; S.zoomLog = 0; S.zoomMapa = false;
+    S.vista = 'ampliado'; S.modo = 'orbitas'; S.aumento = 1; S.zoomLog = 0; S.zoomMapa = false;
     S.vistos = new Set([6]);
     construir(6, 6, 6);
     marcarVista(); colocarZoom();
@@ -411,6 +411,25 @@ function puntosElectrones(cx, cy, bandas, re, op = 1) {
         particula('e', cx + rr * Math.cos(x.ang), cy + rr * Math.sin(x.ang), re, { bw: re > 4 ? 1.4 : 1, op: a * op });
     });
 }
+// Modelo de Bohr: cada capa es una órbita circular y sus electrones giran repartidos por igual
+function orbitasBohr(cx, cy, bandas, re) {
+    const ahora = millis(), osc = oscuro();
+    bandas.forEach(([r0, r1], i) => {
+        const rm = (r0 + r1) / 2;
+        forma(E(cx, cy, rm, rm), { s: osc ? '#5cc8ff' : '#2d6996', sw: 1.6, op: osc ? 0.5 : 0.6 });
+    });
+    const grupos = {};
+    S.el.forEach(x => { (grupos[x.capa] = grupos[x.capa] || []).push(x); });
+    Object.keys(grupos).forEach(ci => {
+        const b = bandas[ci]; if (!b) return;
+        const g = grupos[ci], k = g.length, rm = (b[0] + b[1]) / 2, i = +ci;
+        const w = MOV_REDUCIDO ? 0 : 0.00042 / Math.pow(i + 1, 1.5), base = ahora * w + i * 0.9 - Math.PI / 2;
+        g.forEach((x, j) => {
+            const a = base + j * Math.PI * 2 / k, op = Math.min(1, (ahora - x.t0) / 180);
+            particula('e', cx + rm * Math.cos(a), cy + rm * Math.sin(a), re, { bw: re > 4 ? 1.4 : 1, op });
+        });
+    });
+}
 function etiquetasCapas(cx, cy, bandas, r) {
     const L = bandas.length;
     if (L <= 3) {
@@ -435,9 +454,11 @@ function dibujarModelo() {
     marcoAbrir(cx, cy, r);
     if (S.vista === 'ampliado') {
         const G = geoAmpliado(r, A, capas);
-        G.bandas.forEach(([r0, r1]) => anilloNube(cx, cy, r0, r1));
         const re = capas.length <= 2 ? (m ? 6 : 6.5) : capas.length <= 4 ? 4.6 : 3.4;
-        puntosElectrones(cx, cy, G.bandas, re);
+        if (S.modo === 'nube') {
+            G.bandas.forEach(([r0, r1]) => anilloNube(cx, cy, r0, r1));
+            puntosElectrones(cx, cy, G.bandas, re);
+        } else orbitasBohr(cx, cy, G.bandas, re);
         nucleoD(cx, cy, S.tipos, G.rn, S.marca, millis());
         etiquetasCapas(cx, cy, G.bandas, r);
         dibujarEmision(cx, cy, G, r);
@@ -480,7 +501,7 @@ function leyendaModelo(x, y, m) {
         particula(t, px + 6, y - 4, 5.5, { bw: 1.2, brillo: false });
         const s = i18n.t(txt); T(px + 16, y, s, { fs, c: THEME.textDim, sys: true }); px += 16 + anchoT(s, { fs, sys: true }) + 14;
     });
-    T(x, y + (m ? 19 : 20), i18n.t('Núcleo dibujado enorme y capas no a escala'), { fs: fs - 0.5, c: THEME.textDim, sys: true });
+    T(x, y + (m ? 19 : 20), i18n.t(S.modo === 'nube' ? 'Núcleo dibujado enorme y capas no a escala' : 'Modelo de Bohr · núcleo y órbitas no a escala'), { fs: fs - 0.5, c: THEME.textDim, sys: true });
 }
 function dibujarReloj(cx, y, m) {
     const x0 = cx - (m ? 162 : 170), w = m ? 110 : 150;
@@ -720,7 +741,7 @@ function actualizarBotones() {
     $('carril-vista').hidden = S.zoomMapa;
 }
 function marcarVista() {
-    document.querySelectorAll('#carril-vista .carril-btn').forEach(b => { const on = b.dataset.vista === S.vista; b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
+    document.querySelectorAll('#carril-vista .carril-btn').forEach(b => { const on = b.dataset.vista === (S.vista === 'escala' ? 'escala' : S.modo); b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
     document.querySelectorAll('#carril-aumento .carril-btn').forEach(b => { const on = +b.dataset.aumento === S.aumento; b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
     document.body.classList.toggle('vista-escala', S.vista === 'escala');
     actualizarBotones();
@@ -759,7 +780,13 @@ function iniciarEventos() {
             b.addEventListener('click', () => { if (rep) { rep = false; return; } cambiar(k, d); });
         });
     });
-    document.querySelectorAll('#carril-vista .carril-btn').forEach(b => b.addEventListener('click', () => ponerVista(b.dataset.vista)));
+    document.querySelectorAll('#carril-vista .carril-btn').forEach(b => b.addEventListener('click', () => {
+        const v = b.dataset.vista;
+        if (v === 'escala') { ponerVista('escala'); return; }
+        const cambia = v !== S.modo; S.modo = v;
+        if (S.vista !== 'ampliado') ponerVista('ampliado'); else marcarVista();
+        if (cambia) anunciar({ tag: 'modo-' + v, txt: i18n.t(v === 'nube' ? 'Nube: el modelo actual. Los electrones no tienen trayectoria.' : 'Órbitas: el modelo de Bohr.') });
+    }));
     document.querySelectorAll('#carril-aumento .carril-btn').forEach(b => b.addEventListener('click', () => ponerAumento(+b.dataset.aumento)));
     $('btn-esperar').addEventListener('click', alternarReloj);
     $('btn-reiniciar').addEventListener('click', reiniciar);
@@ -792,6 +819,7 @@ function urlClase() {
     const p = new URLSearchParams();
     p.set('p', S.p); p.set('n', S.n);
     if (S.e !== S.p) p.set('e', S.e);
+    if (S.vista !== 'escala' && S.modo === 'nube') p.set('electrones', 'nube');
     if (S.vista === 'escala') { p.set('escala', '1'); if (S.aumento !== 1) p.set('aumento', String(S.aumento)); }
     return 'https://simulaciencia.es/simulaciones/atomo-real/?' + p.toString();
 }
@@ -800,6 +828,7 @@ function abrirEnlace() {
     $('enlace-url').value = url;
     let que = isotopo(S.p, A) + (q ? ' (' + i18n.t('ion {ion}', { ion: ionTxt(S.p, q) }) + ')' : '');
     if (S.vista === 'escala') que += ', ' + i18n.t('a escala real con {a} aumentos', { a: numES(S.aumento) });
+    else if (S.modo === 'nube') que += ', ' + i18n.t('con los electrones como nube');
     $('enlace-nota').textContent = i18n.t('Pégalo en el aula virtual o en la ficha: abrirá {q}.', { q: que });
     const marcarCopiado = (ok) => { $('enlace-titulo').textContent = ok ? '✓ ' + i18n.t('Enlace copiado: abre la simulación tal como está ahora') : i18n.t('Enlace para clase: abre la simulación tal como está ahora'); };
     marcarCopiado(false);
@@ -820,7 +849,8 @@ function aplicarUrl() {
         e: (v) => { e = num(v); },
         a: (v) => { const k = num(v); if (k != null) S._aUrl = k; },
         escala: (v) => { esc = si(v); },
-        vista: (v) => { esc = v === 'escala'; },
+        vista: (v) => { esc = v === 'escala'; if (v === 'nube' || v === 'orbitas') S.modo = v; },
+        electrones: (v) => { if (v === 'nube' || v === 'orbitas' || v === 'órbitas') S.modo = v === 'nube' ? 'nube' : 'orbitas'; },
         aumento: (v) => { const k = num(v.replace(/\s/g, '')); if (AUMENTOS.includes(k)) { aum = k; esc = true; } },
         zoom: (v) => { const k = num(v); if (k > 0) { esc = true; aum = AUMENTOS[Math.min(4, k)]; } },
         intermedias: () => {},
