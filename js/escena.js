@@ -154,7 +154,7 @@ function construir(p, n, e, origen = 'tabla') {
     alCambiar();
 }
 function reiniciar() {
-    S.vista = 'ampliado'; S.modo = 'orbitas'; S.aumento = 1; S.zoomLog = 0; S.zoomMapa = false;
+    S.vista = 'ampliado'; S.modo = 'orbitas'; S.aumento = 1; S.zoomLog = 0; S.zoomMapa = false; S._niSeVe = 0;
     S.vistos = new Set([6]);
     construir(6, 6, 6);
     marcarVista(); colocarZoom();
@@ -162,7 +162,12 @@ function reiniciar() {
 }
 
 // ═════════ DESINTEGRACIÓN (reloj «Esperar») ═════════
-function puedeEsperar() { const nu = nucActual(); return S.vista === 'ampliado' && nu.tipo === 'radiactivo' && !!nu.semivida; }
+// «Esperar» solo si todos los modos de desintegración llevan a un elemento de la escena
+// (U-237 y U-239 darían neptunio, Z = 93, que no está en los datos)
+function destinoEnEscena(nu) {
+    return nu.modos.every(([m]) => { const z = S.p + (m === 'b-' ? 1 : m === 'a' ? -2 : -1); return z >= 1 && z <= Z_MAX; });
+}
+function puedeEsperar() { const nu = nucActual(); return S.vista === 'ampliado' && nu.tipo === 'radiactivo' && !!nu.semivida && !!nu.modos && destinoEnEscena(nu); }
 function alternarReloj() {
     if (!puedeEsperar()) return;
     if (!S.reloj) {
@@ -183,8 +188,8 @@ function elegirModo(modos) { let u = Math.random(); for (const [m, q] of modos) 
 function desintegrar() {
     const nu = nucActual(), modo = elegirModo(nu.modos), antes = { p: S.p, n: S.n, A: S.p + S.n }, tSim = S.reloj ? S.reloj.tObj * nu.semivida / SEMIVIDA_REAL : 0;
     let idx = -1;
-    if (modo === 'b-') { idx = elegirIndice('n'); if (idx < 0) return; S.tipos[idx] = 'p'; S.p++; S.n--; }
-    else if (modo === 'b+' || modo === 'ce') { idx = elegirIndice('p'); if (idx < 0) return; S.tipos[idx] = 'n'; S.p--; S.n++; if (modo === 'ce' && S.e > 0) S.e--; }
+    if (modo === 'b-') { idx = elegirIndice('n'); if (idx < 0) { pararReloj(); return; } S.tipos[idx] = 'p'; S.p++; S.n--; }
+    else if (modo === 'b+' || modo === 'ce') { idx = elegirIndice('p'); if (idx < 0) { pararReloj(); return; } S.tipos[idx] = 'n'; S.p--; S.n++; if (modo === 'ce' && S.e > 0) S.e--; }
     else { quitarUltimo('p'); quitarUltimo('p'); quitarUltimo('n'); quitarUltimo('n'); S.p -= 2; S.n -= 2; }
     S.marca = idx;
     S.reloj = null;
@@ -341,7 +346,7 @@ function dibujarPanel() {
     linea(`M${px} ${yy} H${px + iw}`, THEME.border, 1, 0.6);
     S._yMapa = yy + 9;
     const v = ventanaMapa(10, 10);
-    mapaD(px, yy + 9, Object.assign(v, { c: 10, p: S.p, n: S.n, desde: S.desde && S.evento ? S.desde : null, w: 144, h: 116 }));
+    mapaD(px, yy + 9, Object.assign(v, { c: 9, p: S.p, n: S.n, desde: S.desde && S.evento ? S.desde : null, w: 144, h: 116 }));
     leyendaMapa(px + 160, yy + 27, S.desde && S.evento && S.evento.tipo === 'des', S.evento && S.evento.tipo === 'des' ? S.evento.modo : null, m ? 12.5 : 13);
     const y2 = yy + (m ? 134 : 138);
     linea(`M${px} ${y2} H${px + iw}`, THEME.border, 1, 0.6);
@@ -412,12 +417,15 @@ function puntosElectrones(cx, cy, bandas, re, op = 1) {
     });
 }
 // Modelo de Bohr: cada capa es una órbita circular y sus electrones giran repartidos por igual
-function orbitasBohr(cx, cy, bandas, re) {
-    const ahora = millis(), osc = oscuro();
-    bandas.forEach(([r0, r1], i) => {
+function anillosBohr(cx, cy, bandas) {
+    const osc = oscuro();
+    bandas.forEach(([r0, r1]) => {
         const rm = (r0 + r1) / 2;
         forma(E(cx, cy, rm, rm), { s: osc ? '#5cc8ff' : '#2d6996', sw: 1.6, op: osc ? 0.5 : 0.6 });
     });
+}
+function electronesBohr(cx, cy, bandas, re) {
+    const ahora = millis();
     const grupos = {};
     S.el.forEach(x => { (grupos[x.capa] = grupos[x.capa] || []).push(x); });
     Object.keys(grupos).forEach(ci => {
@@ -448,43 +456,102 @@ function etiquetasCapas(cx, cy, bandas, r) {
     const fs = caber(txt, r * 1.45, { fs: 12.5, w: 600, sys: true });
     pildoraTxt(cx, cy + r * 0.62, txt, { fs, h: fs + 10, pad: 18, sys: true, f: CF.chip, fo: 0.92, s: '#2d6996', c: '#cfe3f3' });
 }
-function dibujarModelo() {
+// El modelo se reparte en capas para poder guardar en caché lo que no se mueve:
+//   fondo (disco, nubes u órbitas) · medio (electrones y núcleo, siempre en vivo) ·
+//   etiquetas y marco (rótulos, anillo, leyenda). Las dos de fuera van a lienzos auxiliares.
+function geoModelo() {
     const M = LAY.mod, cx = M.cx, cy = M.cy, r = M.r, m = LAY.m, A = S.p + S.n, capas = capasDe(S.p, S.e);
+    const g = { M, cx, cy, r, m, A, capas };
+    if (S.vista === 'ampliado') {
+        g.G = geoAmpliado(r, A, capas);
+        g.re = capas.length <= 2 ? (m ? 6 : 6.5) : capas.length <= 4 ? 4.6 : 3.4;
+    } else {
+        // tamaño real: k = píxeles por pm, con el aumento animado
+        g.k = r * Math.pow(10, S.zoomLog) / radioAtomoPm(S.p);
+        g.B = geoEscalaPm(capas).map(([a, b, n]) => [a * g.k, b * g.k, n]);
+        g.rN = radioNucleoFm(A) / 1000 * g.k;
+    }
+    return g;
+}
+function modeloFondo(g) {   // deja el recorte del disco abierto (se cierra en modeloMarco)
+    const { M, cx, cy, r, m } = g;
     if (m) card(M.x, M.y, M.w, M.h, 22);
     marcoAbrir(cx, cy, r);
     if (S.vista === 'ampliado') {
-        const G = geoAmpliado(r, A, capas);
-        const re = capas.length <= 2 ? (m ? 6 : 6.5) : capas.length <= 4 ? 4.6 : 3.4;
-        if (S.modo === 'nube') {
-            G.bandas.forEach(([r0, r1]) => anilloNube(cx, cy, r0, r1));
-            puntosElectrones(cx, cy, G.bandas, re);
-        } else orbitasBohr(cx, cy, G.bandas, re);
-        nucleoD(cx, cy, S.tipos, G.rn, S.marca, millis());
-        etiquetasCapas(cx, cy, G.bandas, r);
-        dibujarEmision(cx, cy, G, r);
-        marcoCerrar(cx, cy, r, i18n.t(m ? 'Modelo del átomo' : 'Modelo: así imaginamos el átomo'), m ? 14.5 : 16);
-        if (puedeEsperar()) dibujarReloj(cx, m ? M.y + 360 : 434, m);
-        else leyendaModelo(cx - (m ? 159 : 174), m ? M.y + 380 : 452, m);
+        if (S.modo === 'nube') g.G.bandas.forEach(([r0, r1]) => anilloNube(cx, cy, r0, r1));
+        else anillosBohr(cx, cy, g.G.bandas);
     } else {
-        // tamaño real: k = píxeles por pm, con el aumento animado
-        const k = r * Math.pow(10, S.zoomLog) / radioAtomoPm(S.p);
         if (S.zoomLog < 0.3) forma(E(cx, cy, r, r), { f: 'g:nubeG', bb: [cx - r, cy - r, 2 * r, 2 * r], op: 1 - S.zoomLog / 0.3 });
-        const B = geoEscalaPm(capas).map(([a, b, n]) => [a * k, b * k, n]);
-        B.forEach(([r0, r1]) => { if (r0 < r * 1.6) anilloNube(cx, cy, r0, r1, 1.1); });
-        puntosElectrones(cx, cy, B, m ? 4.5 : 5);
-        const rN = radioNucleoFm(A) / 1000 * k;
-        if (rN >= 9) { const rn = Math.min(rN / (0.92 * Math.sqrt(A) + 1), 10); nucleoD(cx, cy, S.tipos, rn, -1, millis()); }
-        else if (rN >= 1.2) particula('p', cx, cy, rN, { bw: rN > 3 ? 1.2 : 0, brillo: rN > 4 });
-        if (rN < 9) {
-            const rm = Math.max(13, rN + 6);
-            forma(E(cx, cy, rm, rm), { s: CF.cam, sw: 2.2, dash: [4, 3] });
-            linea(`M${cx + rm * 0.72} ${cy + rm * 0.72} L${cx + 40} ${cy + 40} H${cx + 50}`, CF.cam, 1.6);
-            pildoraTxt(cx + 89, cy + 40, i18n.t('núcleo'), { fs: 14, h: 28, f: CF.chip, s: CF.cam, c: CF.cam, sw: 1.5 });
-        }
-        cota(cx, cy + r * 0.7, k, m);
-        marcoCerrar(cx, cy, r, i18n.t('A escala real: átomo de {nom}', { nom: nombreMin(S.p) }), m ? 14 : 16);
-        T(cx - (m ? 136 : 172), m ? M.y + 389 : 464, i18n.t('Aumento'), { fs: 14, c: THEME.textDim, sys: true, a: m ? 'start' : 'start' });
+        g.B.forEach(([r0, r1]) => { if (r0 < r * 1.6) anilloNube(cx, cy, r0, r1, 1.1); });
     }
+}
+function modeloMedio(g) {   // lo que se mueve: electrones y núcleo
+    const { cx, cy, m } = g;
+    if (S.vista === 'ampliado') {
+        if (S.modo === 'nube') puntosElectrones(cx, cy, g.G.bandas, g.re);
+        else electronesBohr(cx, cy, g.G.bandas, g.re);
+        nucleoD(cx, cy, S.tipos, g.G.rn, S.marca, millis());
+    } else {
+        puntosElectrones(cx, cy, g.B, m ? 4.5 : 5);
+        if (g.rN >= 9) nucleoD(cx, cy, S.tipos, Math.min(g.rN / (0.92 * Math.sqrt(g.A) + 1), 10), -1, millis());
+    }
+}
+function modeloEtiquetas(g) {
+    const { cx, cy, r, m } = g;
+    if (S.vista === 'ampliado') { etiquetasCapas(cx, cy, g.G.bandas, r); return; }
+    const rN = g.rN;
+    if (rN < 9 && rN >= 1.2) particula('p', cx, cy, rN, { bw: rN > 3 ? 1.2 : 0, brillo: rN > 4 });
+    if (rN < 9) {
+        const rm = Math.max(13, rN + 6);
+        forma(E(cx, cy, rm, rm), { s: CF.cam, sw: 2.2, dash: [4, 3] });
+        linea(`M${cx + rm * 0.72} ${cy + rm * 0.72} L${cx + 40} ${cy + 40} H${cx + 50}`, CF.cam, 1.6);
+        pildoraTxt(cx + 89, cy + 40, i18n.t('núcleo'), { fs: 14, h: 28, f: CF.chip, s: CF.cam, c: CF.cam, sw: 1.5 });
+    }
+    cota(cx, cy + r * 0.7, g.k, m);
+}
+function modeloMarco(g) {   // cierra el recorte; lo de fuera del disco
+    const { M, cx, cy, r, m } = g;
+    if (S.vista === 'ampliado') {
+        marcoCerrar(cx, cy, r, i18n.t(m ? 'Modelo del átomo' : 'Modelo: así imaginamos el átomo'), m ? 14.5 : 16);
+        if (!puedeEsperar()) leyendaModelo(cx - (m ? 159 : 174), m ? M.y + 380 : 452, m);
+    } else {
+        marcoCerrar(cx, cy, r, i18n.t('A escala real: átomo de {nom}', { nom: nombreMin(S.p) }), m ? 14 : 16);
+        T(cx - (m ? 136 : 172), m ? M.y + 389 : 464, i18n.t('Aumento'), { fs: 14, c: THEME.textDim, sys: true, a: 'start' });
+    }
+}
+function cajaModelo(g) {   // rectángulo que ocupa el modelo (para sus lienzos auxiliares)
+    const { M, cx, cy, r, m } = g;
+    return m ? { x: M.x - 8, y: M.y - 8, w: M.w + 16, h: M.h + 16 } : { x: cx - r - 30, y: cy - r - 30, w: 2 * (r + 30), h: 500 - (cy - r - 30) };
+}
+function dibujarModelo() {
+    const g = geoModelo(), ctx = drawingContext, { cx, cy, r, m } = g;
+    const usarCapas = CAPAS.lista && CAPAS.M0 && !S.emision;
+    if (usarCapas) {
+        const b = g.caja = cajaModelo(g);
+        ctx.drawImage(CAPAS.M0, b.x, b.y, b.w, b.h);
+        ctx.save(); ctx.clip(new Path2D(E(cx, cy, r, r)));
+        modeloMedio(g);
+        ctx.restore();
+        ctx.drawImage(CAPAS.M2, b.x, b.y, b.w, b.h);
+    } else {
+        modeloFondo(g);
+        modeloMedio(g);
+        modeloEtiquetas(g);
+        if (S.vista === 'ampliado') dibujarEmision(cx, cy, g.G, r);
+        modeloMarco(g);
+    }
+    if (S.vista === 'ampliado' && puedeEsperar()) dibujarReloj(cx, m ? g.M.y + 360 : 434, m);
+}
+function capturarModelo() {
+    const g = geoModelo(), b = cajaModelo(g), d = pixelDensity(), w = Math.ceil(b.w * d), h = Math.ceil(b.h * d);
+    [['M0', () => { modeloFondo(g); cx2().restore(); }], ['M2', () => { const c = cx2(); c.save(); c.clip(new Path2D(E(g.cx, g.cy, g.r, g.r))); modeloEtiquetas(g); modeloMarco(g); }]].forEach(([k, fn]) => {
+        let c = CAPAS[k];
+        if (!c || c.width !== w || c.height !== h) { c = CAPAS[k] = document.createElement('canvas'); c.width = w; c.height = h; }
+        const x = c.getContext('2d');
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(d, 0, 0, d, -b.x * d, -b.y * d);
+        CTX_FUERA = x;
+        try { fn(); } finally { CTX_FUERA = null; }
+    });
 }
 function cota(cx, y0, k, m) {   // barra con una longitud redonda: 1, 2 o 5 por una potencia de 10 (en pm)
     const objetivo = (m ? 150 : 200) / k;
@@ -510,8 +577,10 @@ function dibujarReloj(cx, y, m) {
     const txt = S.reloj ? fmtTiempo(t, true) : '0';
     T(x0 + w / 2, y + 27, txt, { fs: caber(txt, w - 14, { fs: 20, w: 700 }), w: 700, a: 'middle', c: '#fff' });
     const tx = x0 + w + 12;
-    T(tx, y + 16, i18n.t(rate >= 1 ? 'tiempo acelerado' : 'cámara lenta'), { fs: 13, c: THEME.textDim, sys: true });
-    T(tx, y + 33, i18n.t('nadie sabe cuándo'), { fs: 12.5, c: THEME.textDim, sys: true, op: 0.85 });
+    const libre = cx + (m ? 66 : 112) - tx - 8;   // hasta el botón «Esperar»
+    const t1 = i18n.t(rate >= 1 ? 'tiempo acelerado' : 'cámara lenta'), t2 = i18n.t('nadie sabe cuándo');
+    T(tx, y + 16, t1, { fs: caber(t1, libre, { fs: 13, sys: true }), c: THEME.textDim, sys: true });
+    T(tx, y + 33, t2, { fs: caber(t2, libre, { fs: 12.5, sys: true }), c: THEME.textDim, sys: true, op: 0.85 });
 }
 function dibujarEmision(cx, cy, G, r) {
     const E0 = S.emision; if (!E0) return;
@@ -671,15 +740,23 @@ function setup() {
     window.addEventListener('resize', colocarSello);
     setTimeout(colocarSello, 60);
 }
-function draw() {
-    actualizarTema(TEMA_PROPIO);
-    vigilarRendimiento();
-    clear();
-    avanzarReloj();
-    avanzarZoom();
-    if (!LAY.m) card(0, 0, 1330, 540, 24);
-    dibujarColumna1();
-    dibujarModelo();
+// Capas en caché: lo que no se mueve (tarjeta, columna 1, panel, tira de la tabla, mapa ampliado)
+// se dibuja una vez en dos lienzos auxiliares (A: debajo del modelo; C: encima) y se copia después.
+// Solo se copia tras 3 fotogramas con la misma clave de estado / idioma / tema / tamaño / densidad /
+// fuentes, y nunca mientras haya una animación en curso (brillo, sello, rótulo del panel).
+const CAPAS = { A: null, C: null, clave: '', iguales: 0, lista: false };
+function claveCapas() {
+    const ev = S.evento, sel = RETOS_ESCENA.datos.sellos;
+    return [i18n.lang, temaActual(), CV_W, CV_H, pixelDensity(), document.fonts ? document.fonts.status : '', LAY.m ? 1 : 0,
+        S.p, S.n, S.e, S.vista, S.modo, S.aumento, S.zoomLog.toFixed(3), S.zoomMapa ? 1 : 0, S.ultimo, S.reloj ? 1 : 0,
+        ev ? ev.tipo + ev.t0 + (ev.soloE ? 1 : 0) + (ev.modo || '') : 0, S.desde ? S.desde.join(':') : '', S.sello ? S.sello.t0 : 0, sel['Z' + S.p] ? 1 : 0].join('|');
+}
+function capasAnimadas() {
+    const t = millis(), ev = S.evento;
+    return !!((ev && t - ev.t0 < 6100) || (S.sello && t - S.sello.t0 < 8000) || t - S.tagT0 < 600 || (S._niSeVe && t - S._niSeVe < 600));
+}
+function dibujarCapaA() { if (!LAY.m) card(0, 0, 1330, 540, 24); dibujarColumna1(); }
+function dibujarCapaC() {
     dibujarPanel();
     if (S.sello && !S.zoomMapa) {
         const c = LAY.c1, s = c.s, dt = millis() - S.sello.t0, op = dt < 7000 ? 1 : Math.max(0, 1 - (dt - 7000) / 900);
@@ -687,15 +764,64 @@ function draw() {
     }
     dibujarTabla();
     if (S.zoomMapa) dibujarMapaGrande();
-    if (frameCount % 10 === 0) actualizarBotones();
 }
+function capturarCapas() {
+    const d = pixelDensity(), w = Math.ceil(CV_W * d), h = Math.ceil(CV_H * d);
+    [['A', dibujarCapaA], ['C', dibujarCapaC]].forEach(([k, fn]) => {
+        let c = CAPAS[k];
+        if (!c || c.width !== w || c.height !== h) { c = CAPAS[k] = document.createElement('canvas'); c.width = w; c.height = h; }
+        const g = c.getContext('2d');
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(d, 0, 0, d, 0, 0);
+        CTX_FUERA = g;
+        try { fn(); } finally { CTX_FUERA = null; }
+    });
+    if (!S.zoomMapa) capturarModelo();
+    CAPAS.lista = true;
+}
+function draw() {
+    actualizarTema(TEMA_PROPIO);
+    vigilarRendimiento();
+    clear();
+    avanzarReloj();
+    avanzarZoom();
+    const clave = claveCapas();
+    if (clave !== CAPAS.clave || capasAnimadas()) { CAPAS.clave = clave; CAPAS.iguales = 0; CAPAS.lista = false; }
+    else if (++CAPAS.iguales >= 3 && !CAPAS.lista) capturarCapas();
+    const ctx = drawingContext;
+    if (CAPAS.lista) {
+        ctx.drawImage(CAPAS.A, 0, 0, CV_W, CV_H);
+        if (!S.zoomMapa) dibujarModelo();
+        ctx.drawImage(CAPAS.C, 0, 0, CV_W, CV_H);
+    } else {
+        dibujarCapaA();
+        if (!S.zoomMapa) dibujarModelo();
+        dibujarCapaC();
+    }
+    const sb = [S.p, S.n, S.e, S.vista, S.zoomMapa, !!S.reloj, S.reloj && S.reloj.pausa].join();
+    if (sb !== S._sigBot) { S._sigBot = sb; actualizarBotones(); }
+}
+// Pestaña oculta: el bucle se detiene (y el reloj de «Esperar» se pausa para que no se
+// desintegre «de golpe» al volver)
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        if (S.reloj && !S.reloj.pausa) { S.reloj.oculto = true; alternarReloj(); }
+        if (typeof noLoop === 'function') noLoop();
+    } else {
+        if (S.reloj && S.reloj.oculto) { S.reloj.oculto = false; alternarReloj(); }
+        if (typeof loop === 'function') loop();
+    }
+});
 function avanzarZoom() {
     const obj = Math.log10(S.aumento);
     if (Math.abs(S.zoomLog - obj) < 0.002) { S.zoomLog = obj; return; }
-    if (MOV_REDUCIDO) { S.zoomLog = obj; return; }
+    if (MOV_REDUCIDO) { S.zoomLog = obj; comprobarOro(); return; }
     const paso = Math.min(Math.abs(obj - S.zoomLog), Math.max(0.012, Math.abs(obj - S.zoomLog) * 0.06));
     S.zoomLog += Math.sign(obj - S.zoomLog) * paso;
-    if (S.aumento === 10000 && S.p === 79 && Math.abs(S.zoomLog - 4) < 0.01) RETOS_ESCENA.hecho('oro');
+    comprobarOro();
+}
+// Reto del oro: llegar al aumento 10 000 con el átomo de oro en pantalla (nunca al abrir con parámetros de la dirección)
+function comprobarOro() {
+    if (!S.cargando && S.vista === 'escala' && S.aumento === 10000 && S.p === 79 && Math.abs(S.zoomLog - 4) < 0.01) RETOS_ESCENA.hecho('oro');
 }
 
 // Tras cada cambio: retos, álbum, tabla, botones y frase
@@ -703,7 +829,7 @@ function alCambiar(inicio) {
     const nu = nucActual(), A = S.p + S.n, q = S.p - S.e, existe = nu.tipo === 'estable' || nu.tipo === 'radiactivo';
     const R = RETOS_ESCENA, d = R.datos;
     d.extra = d.extra || { h: {}, iones: {}, masas: {} };
-    if (!inicio) {
+    if (!inicio && !S.cargando) {
         if (q === 0 && existe) {
             if (S.p === 8) R.hecho('oxigeno');
             if (S.p === 1) { d.extra.h[S.n] = 1; if (Object.keys(d.extra.h).length >= 3) R.hecho('hidrogeno'); }
@@ -720,6 +846,7 @@ function alCambiar(inicio) {
     actualizarTabla();
     actualizarBotones();
     escribirFrase();
+    comprobarOro();
 }
 function actualizarBotones() {
     const lim = { p: [1, Z_MAX], n: [0, maxN(S.p)], e: [0, maxE(S.p)] };
@@ -751,6 +878,7 @@ function ponerVista(v) {
     S.vista = v; S.zoomMapa = false;
     if (v === 'escala') { S.zoomLog = Math.log10(S.aumento); S._niSeVe = 0; }
     marcarVista(); colocarZoom();
+    comprobarOro();
 }
 function ponerAumento(a) {
     if (!AUMENTOS.includes(a)) return;
@@ -839,6 +967,7 @@ function aplicarUrl() {
     const q = new URLSearchParams(location.search), si = (v) => ['1', 'si', 'sí', 'true'].includes(v);
     const num = (v) => { const n = parseInt(v, 10); return isFinite(n) ? n : null; };
     let p = null, n = null, e = null, esc = false, aum = null;
+    S.cargando = true;   // lo que se prepara desde la dirección no cuenta para los retos ni el álbum
     aplicarParametrosUrl({
         tema: (v) => { const k = { simulaciencia: 'marca', marca: 'marca', claro: 'light', oscuro: 'dark', contraste: 'contrast' }[v]; const b = k && document.querySelector(`.theme-opt[data-theme="${k}"]`); if (b) b.click(); },
         elemento: (v) => { const x = ELEMENTOS.find(o => o.sim.toLowerCase() === v || o.nom.toLowerCase() === v || o.nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === v.normalize('NFD').replace(/[̀-ͯ]/g, '')); if (x) p = x.Z; },
@@ -861,6 +990,7 @@ function aplicarUrl() {
         construir(p, nn, e != null ? e : p, 'tabla');
     } else if (n != null || e != null) construir(S.p, n != null ? n : S.n, e != null ? e : S.e, 'tabla');
     if (esc) { ponerVista('escala'); if (aum) { S.aumento = aum; S.zoomLog = Math.log10(aum); marcarVista(); } }
+    S.cargando = false;
 }
 
 

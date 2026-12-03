@@ -35,7 +35,18 @@ function TL(x, y, s, o) {
     if (ls && 'letterSpacing' in ctx) { ctx.letterSpacing = ls + 'px'; T(x, y, s, o); ctx.letterSpacing = '0px'; }
     else T(x, y, s, o);
 }
-function caber(s, w, o) { let fs = o.fs; while (fs > 9 && anchoT(s, Object.assign({}, o, { fs })) > w) fs -= 0.5; return fs; }
+// Tamaño de letra con el que «s» cabe en «w» (memorizado: se pedía en cada fotograma y mide el texto varias veces)
+const _CABER = new Map();
+function caber(s, w, o) {
+    const k = [s, Math.round(w * 10), o.fs, o.w || '', o.sys ? 1 : 0, o.fija ? 1 : 0, THEME.fun ? 1 : 0, document.fonts ? document.fonts.status : '', esMovil() ? 1 : 0].join('|');
+    let fs = _CABER.get(k);
+    if (fs !== undefined) return fs;
+    fs = o.fs;
+    while (fs > 9 && anchoT(s, Object.assign({}, o, { fs })) > w) fs -= 0.5;
+    if (_CABER.size > 3000) _CABER.clear();
+    _CABER.set(k, fs);
+    return fs;
+}
 function partir(txt, w, o) {
     const pal = pegarUnidades(txt).split(/[ \t\n]+/), out = []; let l = '';
     for (const p of pal) { const pr = l ? l + ' ' + p : p; if (l && anchoT(pr, o) > w) { out.push(l); l = p; } else l = pr; }
@@ -94,9 +105,11 @@ const GRAD_PART = {
     p: ['#ffc2b8', '#ff6b5e', '#b8362c'], n: ['#eef4f9', '#9fb3c4', '#5e7385'], e: ['#e3f6ff', '#5cc8ff', '#1f7fb8'],
 };
 const SPRITES = {};
+let N_SPRITES = 0;
 function sprite(tipo, r, borde = INK, bw = 1.6, brillo = true) {
     const k = `${tipo}|${r.toFixed(2)}|${borde}|${bw}|${brillo}|${pixelDensity()}`;
     if (SPRITES[k]) return SPRITES[k];
+    if (++N_SPRITES > 400) { for (const x in SPRITES) delete SPRITES[x]; N_SPRITES = 1; }   // el radio cambia a cada paso del zoom: que no crezca sin fin
     const d = Math.max(2, pixelDensity()), pad = bw + 2, tam = Math.ceil((r + pad) * 2 * d);
     const c = document.createElement('canvas'); c.width = c.height = tam;
     const g = c.getContext('2d'); g.scale(d, d);
@@ -153,7 +166,10 @@ function notacionD(x, y, A, Z, sim, carga, nueva, s = 1) {
     linea(`M${x + 20 * s} ${y - 24 * s} L${sx - 26 * s} ${y - 2 * s}`, mut, 1.3, 0.7);
     T(x, y + 104 * s, i18n.t('Z · atómico'), { fs: fsR, c: nueva ? THEME.change : mut, sys: true, w: nueva ? 700 : 500 });
     linea(`M${x + 20 * s} ${y + 90 * s} L${sx - 26 * s} ${y + 74 * s}`, nueva ? THEME.change : mut, 1.3, 0.8);
-    if (s < 1) T(sx + wS + 6 * s, y - 12 * s, i18n.t('carga'), { fs: fsR, c: mut, sys: true });
+    if (s < 1) {   // en el móvil la etiqueta no puede salirse de la tarjeta (el símbolo de los elementos anchos, como Au, llega muy a la derecha)
+        const tC = i18n.t('carga'), xC = Math.min(sx + wS + 6 * s, (LAY && LAY.m ? LAY.c1card.w - 10 : 1e9) - anchoT(tC, { fs: fsR, sys: true }));
+        T(xC, y - 12 * s, tC, { fs: fsR, c: mut, sys: true });
+    }
     else T(sx + wS + (carga ? anchoT(carga, { fs: 28 * s, w: 700 }) + 14 : 36) * s, y + 14 * s, i18n.t('carga'), { fs: fsR, c: mut, sys: true });
 }
 function contadorD(x, y, w, tipo, nom, sub, val, act, s = 1) {
