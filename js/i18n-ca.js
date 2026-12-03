@@ -318,7 +318,19 @@ window.I18N_CA = {
   'El radón-222 sale del suelo: hay que ventilar los sótanos': 'El radó-222 surt del sòl: cal ventilar els soterranis',
   'El uranio-235 es el combustible de las centrales nucleares': 'L\'urani-235 és el combustible de les centrals nuclears',
   'El uranio-238 sirve para medir la edad de las rocas más antiguas': 'L\'urani-238 serveix per mesurar l\'edat de les roques més antigues',
-  // Nombres de los elementos (Z = 1 a 92)
+  'El rubidio-82 se usa en escáneres PET del corazón': 'El rubidi-82 s\'utilitza en escàners PET del cor',
+  'El estroncio-89 alivia el dolor de los tumores en los huesos': 'L\'estronci-89 alleuja el dolor dels tumors als ossos',
+  'El estroncio-90, un residuo de la fisión, se acumula en los huesos': 'L\'estronci-90, un residu de la fissió, s\'acumula als ossos',
+  'El itrio-90 se usa para tratar tumores del hígado': 'L\'itri-90 s\'utilitza per tractar tumors del fetge',
+  'Del molibdeno-99 se obtiene en los hospitales el tecnecio-99m': 'Del molibdè-99 s\'obté als hospitals el tecneci-99m',
+  'Su forma excitada, el tecnecio-99m, es clave en imagen médica': 'La seva forma excitada, el tecneci-99m, és clau en imatge mèdica',
+  'El cesio-137 de Chernóbil y Fukushima aún contamina el suelo': 'El cesi-137 de Txernòbil i Fukushima encara contamina el sòl',
+  'El samario-153 alivia el dolor de los tumores en los huesos': 'El samari-153 alleuja el dolor dels tumors als ossos',
+  'El lutecio-177 se usa contra algunos tumores': 'El luteci-177 s\'utilitza contra alguns tumors',
+  'El iridio-192 se usa en braquiterapia y para revisar soldaduras': 'L\'iridi-192 s\'utilitza en braquiteràpia i per revisar soldadures',
+  'El plutonio-238 da energía a sondas espaciales como las Voyager': 'El plutoni-238 dona energia a sondes espacials com les Voyager',
+  'El plutonio-239 se forma en los reactores a partir del uranio-238': 'El plutoni-239 es forma als reactors a partir de l\'urani-238',
+  // Nombres de los elementos (Z = 1 a 94)
   'Litio': 'Liti',
   'Berilio': 'Beril·li',
   'Boro': 'Bor',
@@ -402,5 +414,7 @@ window.I18N_CA = {
   'Radio': 'Radi',
   'Actinio': 'Actini',
   'Torio': 'Tori',
-  'Protactinio': 'Protactini'
+  'Protactinio': 'Protactini',
+  'Neptunio': 'Neptuni',
+  'Plutonio': 'Plutoni'
 };

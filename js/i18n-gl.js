@@ -318,7 +318,19 @@ window.I18N_GL = {
   'El radón-222 sale del suelo: hay que ventilar los sótanos': 'O radón-222 sae do chan: hai que ventilar os soutos',
   'El uranio-235 es el combustible de las centrales nucleares': 'O uranio-235 é o combustible das centrais nucleares',
   'El uranio-238 sirve para medir la edad de las rocas más antiguas': 'O uranio-238 serve para medir a idade das rochas máis antigas',
-  // Nombres de los elementos (Z = 1 a 92)
+  'El rubidio-82 se usa en escáneres PET del corazón': 'O rubidio-82 úsase en escáneres PET do corazón',
+  'El estroncio-89 alivia el dolor de los tumores en los huesos': 'O estroncio-89 alivia a dor dos tumores nos ósos',
+  'El estroncio-90, un residuo de la fisión, se acumula en los huesos': 'O estroncio-90, un residuo da fisión, acumúlase nos ósos',
+  'El itrio-90 se usa para tratar tumores del hígado': 'O itrio-90 úsase para tratar tumores do fígado',
+  'Del molibdeno-99 se obtiene en los hospitales el tecnecio-99m': 'Do molibdeno-99 obtense nos hospitais o tecnecio-99m',
+  'Su forma excitada, el tecnecio-99m, es clave en imagen médica': 'A súa forma excitada, o tecnecio-99m, é clave na imaxe médica',
+  'El cesio-137 de Chernóbil y Fukushima aún contamina el suelo': 'O cesio-137 de Chernóbil e Fukushima aínda contamina o chan',
+  'El samario-153 alivia el dolor de los tumores en los huesos': 'O samario-153 alivia a dor dos tumores nos ósos',
+  'El lutecio-177 se usa contra algunos tumores': 'O lutecio-177 úsase contra algúns tumores',
+  'El iridio-192 se usa en braquiterapia y para revisar soldaduras': 'O iridio-192 úsase en braquiterapia e para revisar soldaduras',
+  'El plutonio-238 da energía a sondas espaciales como las Voyager': 'O plutonio-238 dá enerxía a sondas espaciais como as Voyager',
+  'El plutonio-239 se forma en los reactores a partir del uranio-238': 'O plutonio-239 fórmase nos reactores a partir do uranio-238',
+  // Nombres de los elementos (Z = 1 a 94)
   'Litio': 'Litio',
   'Berilio': 'Berilio',
   'Boro': 'Boro',
@@ -402,5 +414,7 @@ window.I18N_GL = {
   'Radio': 'Radio',
   'Actinio': 'Actinio',
   'Torio': 'Torio',
-  'Protactinio': 'Protactinio'
+  'Protactinio': 'Protactinio',
+  'Neptunio': 'Neptunio',
+  'Plutonio': 'Plutonio'
 };

@@ -120,7 +120,7 @@ function cambiar(tipo, d) {
     if (S.reloj) pararReloj();
     const antes = { p: S.p, n: S.n, e: S.e };
     if (tipo === 'p') {
-        const p = S.p + d; if (p < 1 || p > Z_MAX) return;
+        const p = S.p + d; if (p < 1 || (d > 0 && p > Z_MAX)) return;   // del neptunio y el plutonio se puede bajar
         S.p = p;
         if (d > 0) { S.tipos.push('p'); S.marca = S.tipos.length - 1; } else { quitarUltimo('p'); S.marca = -1; }
         S.desde = [antes.p, antes.n]; S.origen = 'construido';
@@ -146,7 +146,7 @@ function cambiar(tipo, d) {
 }
 function construir(p, n, e, origen = 'tabla') {
     if (S.reloj) pararReloj();
-    S.p = Math.max(1, Math.min(Z_MAX, p)); S.n = Math.max(0, Math.min(maxN(S.p), n)); S.e = Math.max(0, Math.min(maxE(S.p), e));
+    S.p = Math.max(1, Math.min(Z_DATOS, p)); S.n = Math.max(0, Math.min(maxN(S.p), n)); S.e = Math.max(0, Math.min(maxE(S.p), e));
     S.tipos = nucleonesNuevos(S.p, S.n); S.marca = -1;
     S.evento = null; S.sello = null; S.desde = null; S.emision = null; S.origen = origen; S.ultimo = 'tabla';
     S.vistos.add(S.p);
@@ -162,10 +162,10 @@ function reiniciar() {
 }
 
 // ═════════ DESINTEGRACIÓN (reloj «Esperar») ═════════
-// «Esperar» solo si todos los modos de desintegración llevan a un elemento de la escena
-// (U-237 y U-239 darían neptunio, Z = 93, que no está en los datos)
+// «Esperar» solo si todos los modos de desintegración llevan a un elemento con datos
+// (guarda: así nunca se intenta dibujar un Z sin datos)
 function destinoEnEscena(nu) {
-    return nu.modos.every(([m]) => { const z = S.p + (m === 'b-' ? 1 : m === 'a' ? -2 : -1); return z >= 1 && z <= Z_MAX; });
+    return nu.modos.every(([m]) => { const z = S.p + (m === 'b-' ? 1 : m === 'a' ? -2 : -1); return z >= 1 && z <= Z_DATOS && Z_CON_DATOS(z); });
 }
 function puedeEsperar() { const nu = nucActual(); return S.vista === 'ampliado' && nu.tipo === 'radiactivo' && !!nu.semivida && !!nu.modos && destinoEnEscena(nu); }
 function alternarReloj() {
@@ -317,7 +317,7 @@ function fichasCarga(px, y, iw, p, e, m) {
 }
 function ventanaMapa(cols, filas) {
     let z0 = Math.max(1, S.p - Math.floor(cols / 2)), n0 = Math.max(0, S.n - Math.floor(filas / 2) + 1);
-    if (z0 + cols - 1 > Z_MAX) z0 = Z_MAX - cols + 1;
+    if (z0 + cols - 1 > Z_DATOS) z0 = Z_DATOS - cols + 1;
     return { z0, z1: z0 + cols - 1, n0, n1: n0 + filas - 1 };
 }
 function dibujarPanel() {
@@ -713,9 +713,9 @@ function dibujarMapaGrande() {
     if (!m) {
         const lx = Z.x + w + 40;
         leyendaMapa(lx, Z.y + 76, S.desde && S.evento && S.evento.tipo === 'des', S.evento && S.evento.tipo === 'des' ? S.evento.modo : null, 14);
-        forma(R(lx - 1, Z.y + 200, 14, 14, 3), { f: '#b9c6d2', op: 0.35 }); T(lx + 20, Z.y + 212, i18n.t('sin datos en esta escena'), { fs: 13, c: THEME.textDim, sys: true });
         const notas = [i18n.t('Los núcleos estables forman una franja.'), i18n.t('Por encima de la franja sobran neutrones: β⁻.'), i18n.t('Por debajo faltan neutrones: β⁺ o captura.'), i18n.t('Los muy pesados expulsan partículas α.')];
-        notas.forEach((t, i) => { partir(t, Z.x + Z.w - lx - 20, { fs: 13.5, sys: true }).forEach((l, j, arr) => T(lx, Z.y + 252 + i * 46 + j * 18, l, { fs: 13.5, c: THEME.text, sys: true })); });
+        let yN = Z.y + 222;   // cada nota debajo de la anterior, ocupe las líneas que ocupe
+        notas.forEach((t) => { const ls = partir(t, Z.x + Z.w - lx - 20, { fs: 13.5, sys: true }); ls.forEach((l, j) => T(lx, yN + j * 18, l, { fs: 13.5, c: THEME.text, sys: true })); yN += ls.length * 18 + 10; });
     }
 }
 
@@ -985,7 +985,7 @@ function aplicarUrl() {
         retos: (v) => { if (si(v)) abrirRetos(); },
     });
     if (p != null) {
-        p = Math.max(1, Math.min(Z_MAX, p));
+        p = Math.max(1, Math.min(Z_DATOS, p));   // un enlace puede abrir el neptunio o el plutonio
         const nn = n != null ? n : S._aUrl != null ? S._aUrl - p : aComun(p) - p;
         construir(p, nn, e != null ? e : p, 'tabla');
     } else if (n != null || e != null) construir(S.p, n != null ? n : S.n, e != null ? e : S.e, 'tabla');

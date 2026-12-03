@@ -246,11 +246,11 @@ function mapaD(x, y, o) {
         for (let n = n0; n <= n1 + 1; n++) linea(`M${gx} ${gy + (n1 - n + 1) * c}H${gx + ww}`, THEME.paperGrid, 1, 0.8);
     }
     for (let z = Math.max(1, z0); z <= z1; z++) {
-        const sd = !Z_CON_DATOS(z) || z > Z_MAX;
+        const sd = z > Z_DATOS || !Z_CON_DATOS(z);
         for (let n = n0; n <= n1; n++) {
             const cx = gx + (z - z0) * c, cy = gy + (n1 - n) * c;
             if (sd) { forma(R(cx + 1, cy + 1, c - 2, c - 2, 2), { f: '#9fb0c0', op: 0.18 }); continue; }
-            const col = colorNuc(nucleo(z, n).tipo);
+            const col = colorNuc(tipoNucleo(z, n));
             if (col) forma(R(cx + 1, cy + 1, c - 2, c - 2, Math.min(3, c * 0.2)), { f: col });
         }
     }
@@ -263,7 +263,7 @@ function mapaD(x, y, o) {
     const P = (z, n) => [gx + (z - z0) * c + c / 2, gy + (n1 - n) * c + c / 2];
     const fsE = o.grande ? 13 : 11;
     if (o.grande) {
-        for (let z = z0; z <= z1; z++) if (z >= 1 && z <= Z_MAX && (z % 2 === 0 || c >= 26)) {
+        for (let z = z0; z <= z1; z++) if (z >= 1 && z <= Z_DATOS && (z % 2 === 0 || c >= 26)) {
             T(P(z, n0)[0], gy + hh + 16, String(z), { fs: 12, a: 'middle', c: ink, sys: true });
             T(P(z, n0)[0], gy + hh + 31, elem(z).sim, { fs: 12, w: 700, a: 'middle', c: ink, sys: true });
         }

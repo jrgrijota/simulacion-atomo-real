@@ -318,7 +318,19 @@ window.I18N_EU = {
   'El radón-222 sale del suelo: hay que ventilar los sótanos': 'Radon-222 lurretik ateratzen da: sotoak aireztatu behar dira',
   'El uranio-235 es el combustible de las centrales nucleares': 'Uranio-235 zentral nuklearren erregaia da',
   'El uranio-238 sirve para medir la edad de las rocas más antiguas': 'Uranio-238 harri zaharrenen adina neurtzeko balio du',
-  // Nombres de los elementos (Z = 1 a 92)
+  'El rubidio-82 se usa en escáneres PET del corazón': 'Rubidio-82 bihotzeko PET eskanerretan erabiltzen da',
+  'El estroncio-89 alivia el dolor de los tumores en los huesos': 'Estrontzio-89k hezurretako tumoreen mina arintzen du',
+  'El estroncio-90, un residuo de la fisión, se acumula en los huesos': 'Estrontzio-90, fisioaren hondakina, hezurretan metatzen da',
+  'El itrio-90 se usa para tratar tumores del hígado': 'Itrio-90 gibeleko tumoreak tratatzeko erabiltzen da',
+  'Del molibdeno-99 se obtiene en los hospitales el tecnecio-99m': 'Ospitaleetan molibdeno-99tik lortzen da teknezio-99m',
+  'Su forma excitada, el tecnecio-99m, es clave en imagen médica': 'Bere forma kitzikatua, teknezio-99m, irudi medikoan giltzarria da',
+  'El cesio-137 de Chernóbil y Fukushima aún contamina el suelo': 'Txernobilgo eta Fukushimako zesio-137ak lurra kutsatzen du oraindik',
+  'El samario-153 alivia el dolor de los tumores en los huesos': 'Samario-153k hezurretako tumoreen mina arintzen du',
+  'El lutecio-177 se usa contra algunos tumores': 'Lutezio-177 zenbait tumoreren aurka erabiltzen da',
+  'El iridio-192 se usa en braquiterapia y para revisar soldaduras': 'Iridio-192 brakiterapian eta soldadurak berrikusteko erabiltzen da',
+  'El plutonio-238 da energía a sondas espaciales como las Voyager': 'Plutonio-238k energia ematen die Voyager bezalako espazio-zundei',
+  'El plutonio-239 se forma en los reactores a partir del uranio-238': 'Plutonio-239 erreaktoreetan sortzen da, uranio-238tik abiatuta',
+  // Nombres de los elementos (Z = 1 a 94)
   'Litio': 'Litio',
   'Berilio': 'Berilio',
   'Boro': 'Boro',
@@ -402,5 +414,7 @@ window.I18N_EU = {
   'Radio': 'Radio',
   'Actinio': 'Aktinio',
   'Torio': 'Torio',
-  'Protactinio': 'Protaktinio'
+  'Protactinio': 'Protaktinio',
+  'Neptunio': 'Neptunio',
+  'Plutonio': 'Plutonio'
 };

@@ -318,7 +318,19 @@ window.I18N_EN = {
   'El radón-222 sale del suelo: hay que ventilar los sótanos': 'Radon-222 seeps out of the ground: basements need ventilating',
   'El uranio-235 es el combustible de las centrales nucleares': 'Uranium-235 is the fuel of nuclear power stations',
   'El uranio-238 sirve para medir la edad de las rocas más antiguas': 'Uranium-238 is used to measure the age of the oldest rocks',
-  // Nombres de los elementos (Z = 1 a 92)
+  'El rubidio-82 se usa en escáneres PET del corazón': 'Rubidium-82 is used in PET scans of the heart',
+  'El estroncio-89 alivia el dolor de los tumores en los huesos': 'Strontium-89 relieves the pain of bone tumours',
+  'El estroncio-90, un residuo de la fisión, se acumula en los huesos': 'Strontium-90, a fission waste product, builds up in the bones',
+  'El itrio-90 se usa para tratar tumores del hígado': 'Yttrium-90 is used to treat liver tumours',
+  'Del molibdeno-99 se obtiene en los hospitales el tecnecio-99m': 'Hospitals obtain technetium-99m from molybdenum-99',
+  'Su forma excitada, el tecnecio-99m, es clave en imagen médica': 'Its excited form, technetium-99m, is key in medical imaging',
+  'El cesio-137 de Chernóbil y Fukushima aún contamina el suelo': 'Caesium-137 from Chernobyl and Fukushima still pollutes the soil',
+  'El samario-153 alivia el dolor de los tumores en los huesos': 'Samarium-153 relieves the pain of bone tumours',
+  'El lutecio-177 se usa contra algunos tumores': 'Lutetium-177 is used against some tumours',
+  'El iridio-192 se usa en braquiterapia y para revisar soldaduras': 'Iridium-192 is used in brachytherapy and to inspect welds',
+  'El plutonio-238 da energía a sondas espaciales como las Voyager': 'Plutonium-238 powers space probes such as the Voyagers',
+  'El plutonio-239 se forma en los reactores a partir del uranio-238': 'Plutonium-239 is formed in reactors from uranium-238',
+  // Nombres de los elementos (Z = 1 a 94)
   'Litio': 'Lithium',
   'Berilio': 'Beryllium',
   'Boro': 'Boron',
@@ -402,5 +414,7 @@ window.I18N_EN = {
   'Radio': 'Radium',
   'Actinio': 'Actinium',
   'Torio': 'Thorium',
-  'Protactinio': 'Protactinium'
+  'Protactinio': 'Protactinium',
+  'Neptunio': 'Neptunium',
+  'Plutonio': 'Plutonium'
 };
