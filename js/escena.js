@@ -977,7 +977,7 @@ function aplicarUrl() {
         e: (v) => { e = num(v); },
         a: (v) => { const k = num(v); if (k != null) S._aUrl = k; },
         escala: (v) => { esc = si(v); },
-        vista: (v) => { esc = v === 'escala'; if (v === 'nube' || v === 'orbitas') S.modo = v; },
+        vista: (v) => { if (v === 'escala') esc = true; if (v === 'nube' || v === 'orbitas') S.modo = v; },
         electrones: (v) => { if (v === 'nube' || v === 'orbitas' || v === 'órbitas') S.modo = v === 'nube' ? 'nube' : 'orbitas'; },
         aumento: (v) => { const k = num(v.replace(/\s/g, '')); if (AUMENTOS.includes(k)) { aum = k; esc = true; } },
         zoom: (v) => { const k = num(v); if (k > 0) { esc = true; aum = AUMENTOS[Math.min(4, k)]; } },
@@ -989,7 +989,10 @@ function aplicarUrl() {
         const nn = n != null ? n : S._aUrl != null ? S._aUrl - p : aComun(p) - p;
         construir(p, nn, e != null ? e : p, 'tabla');
     } else if (n != null || e != null) construir(S.p, n != null ? n : S.n, e != null ? e : S.e, 'tabla');
-    if (esc) { ponerVista('escala'); if (aum) { S.aumento = aum; S.zoomLog = Math.log10(aum); marcarVista(); } }
+    // Inserciones de la versión anterior (solo elemento/zoom): abrían el átomo a escala real
+    const NUEVOS = ['p', 'z', 'n', 'e', 'a', 'escala', 'vista', 'electrones', 'aumento'];
+    if ((q.has('elemento') || q.has('zoom')) && !NUEVOS.some(k => q.has(k))) esc = true;
+    if (esc) { ponerVista('escala'); if (aum) { S.aumento = aum; S.zoomLog = Math.log10(aum); marcarVista(); } } else marcarVista();
     S.cargando = false;
 }
 
