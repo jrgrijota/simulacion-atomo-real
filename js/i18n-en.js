@@ -295,7 +295,6 @@ window.I18N_EN = {
   'ion {ion}': '{ion} ion',
   'a escala real con {a} aumentos': 'at real scale with {a} magnifications',
   'con los electrones como nube': 'with the electrons as a cloud',
-  'Pégalo en el aula virtual o en la ficha: abrirá {q}.': 'Paste it into the virtual classroom or the worksheet: it will open {q}.',
   'Enlace copiado: abre la simulación tal como está ahora': 'Link copied: it opens the simulation exactly as it is now',
   'Enlace para clase: abre la simulación tal como está ahora': 'Class link: opens the simulation exactly as it is now',
   'Enlace para clase preparado.': 'Class link ready.',

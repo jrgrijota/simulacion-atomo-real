@@ -295,7 +295,6 @@ window.I18N_GL = {
   'ion {ion}': 'ión {ion}',
   'a escala real con {a} aumentos': 'a escala real con {a} aumentos',
   'con los electrones como nube': 'cos electróns como nube',
-  'Pégalo en el aula virtual o en la ficha: abrirá {q}.': 'Pégao na aula virtual ou na ficha: abrirá {q}.',
   'Enlace copiado: abre la simulación tal como está ahora': 'Ligazón copiada: abre a simulación tal como está agora',
   'Enlace para clase: abre la simulación tal como está ahora': 'Ligazón para a clase: abre a simulación tal como está agora',
   'Enlace para clase preparado.': 'Ligazón para a clase preparada.',

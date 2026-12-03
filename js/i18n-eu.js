@@ -295,7 +295,6 @@ window.I18N_EU = {
   'ion {ion}': '{ion} ioia',
   'a escala real con {a} aumentos': 'benetako eskalan, {a} handipenekin',
   'con los electrones como nube': 'elektroiak hodei gisa',
-  'Pégalo en el aula virtual o en la ficha: abrirá {q}.': 'Itsatsi ikasgela birtualean edo fitxan: {q} irekiko du.',
   'Enlace copiado: abre la simulación tal como está ahora': 'Esteka kopiatuta: simulazioa orain dagoen bezala irekitzen du',
   'Enlace para clase: abre la simulación tal como está ahora': 'Ikasgelarako esteka: simulazioa orain dagoen bezala irekitzen du',
   'Enlace para clase preparado.': 'Ikasgelarako esteka prest.',
