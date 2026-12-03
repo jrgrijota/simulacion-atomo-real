@@ -295,7 +295,6 @@ window.I18N_CA = {
   'ion {ion}': 'ió {ion}',
   'a escala real con {a} aumentos': 'a escala real amb {a} augments',
   'con los electrones como nube': 'amb els electrons com a núvol',
-  'Pégalo en el aula virtual o en la ficha: abrirá {q}.': 'Enganxa\'l a l\'aula virtual o a la fitxa: s\'obrirà {q}.',
   'Enlace copiado: abre la simulación tal como está ahora': 'Enllaç copiat: obre la simulació tal com és ara',
   'Enlace para clase: abre la simulación tal como está ahora': 'Enllaç per a classe: obre la simulació tal com és ara',
   'Enlace para clase preparado.': 'Enllaç per a classe preparat.',

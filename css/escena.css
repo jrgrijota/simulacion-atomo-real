@@ -76,21 +76,6 @@ body.theme-contrast .casilla.activa .cz { color: #000; }
 .boton-zoom-cerrar { height: calc(var(--u) * 34); font-size: calc(var(--u) * var(--l17)); }
 body.theme-contrast .boton-zoom { background: #000; color: #fff; border-color: #ffff00; }
 
-/* ── Panel «Enlace para clase» ── */
-.panel-enlace {
-    position: fixed; z-index: 60; top: 118px; right: 18px; width: min(690px, calc(100vw - 24px));
-    border-radius: 18px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px;
-    border: 2px solid var(--accent) !important; background: var(--panel);
-}
-.panel-enlace .panel-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.panel-enlace .panel-cab h2 { font: 700 1.05rem var(--font-fun) !important; margin: 0; padding: 0; color: var(--title); }
-.enlace-url {
-    width: 100%; height: 40px; padding: 0 12px; border-radius: 8px; border: 1.5px solid var(--line);
-    background: var(--hundido); color: var(--text); font: 500 .92rem system-ui, sans-serif; box-sizing: border-box;
-}
-.panel-enlace .nota { margin: 0; color: var(--muted); font-size: .9rem; }
-.panel-enlace .retos-botones { justify-content: flex-end; }
-.panel-enlace .retos-botones .boton-suelto { flex: none; }
 .ayuda-sub { margin: 4px 0 0; font: 700 1.02rem var(--font-fun) !important; color: var(--title); }
 .panel-ayuda kbd { font: 600 .85rem var(--font-fun); padding: 0 5px; border: 1.5px solid var(--line); border-radius: 5px; background: var(--hundido); color: var(--title); }
 .panel-ayuda { width: min(520px, calc(100vw - 24px)); }
@@ -117,7 +102,6 @@ body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px;
     body .barra-sus .sus-info strong, body .barra-sus .sus-info em { white-space: normal; }
     .acciones-sim { flex: 1 1 100%; gap: 8px; margin: 0; justify-content: flex-end; }
     .acciones-sim .boton-redondo, .acciones-sim #btn-enlace, .acciones-sim #btn-reiniciar { min-width: 40px; width: 40px; padding: 0; }
-    .panel-enlace { top: 64px; }
     .tabla-tira {
         height: calc(var(--u) * 140); overflow-x: auto; overflow-y: hidden; display: block; padding: 0;
         background: var(--paper, #d6e6f3); border: calc(var(--u) * 3) solid #071a2b; border-radius: calc(var(--u) * 16);

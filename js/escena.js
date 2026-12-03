@@ -920,9 +920,7 @@ function iniciarEventos() {
     $('zoom-mapa').addEventListener('click', () => { S.zoomMapa = !S.zoomMapa; colocarZoom(); actualizarBotones(); anunciar({ tag: 'mapa-' + Date.now(), txt: i18n.t(S.zoomMapa ? 'Mapa de núcleos ampliado. Esc para volver.' : 'Mapa de nuevo en su sitio.') }); });
     $('zoom-cerrar').addEventListener('click', () => { S.zoomMapa = false; colocarZoom(); actualizarBotones(); $('zoom-mapa').focus(); });
     iniciarPopover('btn-ayuda', 'panel-ayuda');
-    const enl = iniciarPopover('btn-enlace', 'panel-enlace');
-    $('btn-enlace').addEventListener('click', () => { if (!$('panel-enlace').hidden) abrirEnlace(); });
-    $('btn-copiar-enlace').addEventListener('click', abrirEnlace);
+    iniciarEnlaceClase({ ruta: 'atomo-real', parametros: parametrosClase, nota: notaClase });
     document.querySelectorAll('[data-reenvia]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); $(b.dataset.reenvia).click(); }));
     const chk = $('check-pantalla');
     if (chk) chk.addEventListener('change', () => { try { if (chk.checked) document.documentElement.requestFullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* nada */ } });
@@ -942,25 +940,18 @@ function iniciarEventos() {
 }
 
 // ═════════ ENLACE PARA CLASE ═════════
-function urlClase() {
-    const p = new URLSearchParams();
+// Los mismos nombres que lee aplicarUrl; la ruta y el panel los pone js/escena-comun.js (apartado 11).
+function parametrosClase(p) {
     p.set('p', S.p); p.set('n', S.n);
     if (S.e !== S.p) p.set('e', S.e);
     if (S.vista !== 'escala' && S.modo === 'nube') p.set('electrones', 'nube');
     if (S.vista === 'escala') { p.set('escala', '1'); if (S.aumento !== 1) p.set('aumento', String(S.aumento)); }
-    return 'https://simulaciencia.es/simulaciones/atomo-real/?' + p.toString();
 }
-function abrirEnlace() {
-    const url = urlClase(), A = S.p + S.n, q = S.p - S.e;
-    $('enlace-url').value = url;
-    let que = isotopo(S.p, A) + (q ? ' (' + i18n.t('ion {ion}', { ion: ionTxt(S.p, q) }) + ')' : '');
-    if (S.vista === 'escala') que += ', ' + i18n.t('a escala real con {a} aumentos', { a: numES(S.aumento) });
-    else if (S.modo === 'nube') que += ', ' + i18n.t('con los electrones como nube');
-    $('enlace-nota').textContent = i18n.t('Pégalo en el aula virtual o en la ficha: abrirá {q}.', { q: que });
-    const marcarCopiado = (ok) => { $('enlace-titulo').textContent = ok ? '✓ ' + i18n.t('Enlace copiado: abre la simulación tal como está ahora') : i18n.t('Enlace para clase: abre la simulación tal como está ahora'); };
-    marcarCopiado(false);
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => marcarCopiado(true), () => {}); } catch (e) { /* nada */ }
-    anunciar({ tag: 'enlace-' + Date.now(), txt: i18n.t('Enlace para clase preparado.') });
+function notaClase(partes) {
+    const A = S.p + S.n, q = S.p - S.e;
+    partes.push(isotopo(S.p, A) + (q ? ' (' + i18n.t('ion {ion}', { ion: ionTxt(S.p, q) }) + ')' : ''));
+    if (S.vista === 'escala') partes.push(i18n.t('a escala real con {a} aumentos', { a: numES(S.aumento) }));
+    else if (S.modo === 'nube') partes.push(i18n.t('con los electrones como nube'));
 }
 // Dirección con ajustes: los de la versión anterior (elemento, zoom) y los del «Enlace para clase»
 function aplicarUrl() {
