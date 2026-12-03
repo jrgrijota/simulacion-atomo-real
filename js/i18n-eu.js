@@ -308,7 +308,7 @@ window.I18N_EU = {
   'El flúor-18 es el más usado en los escáneres PET': 'Fluor-18 da PET eskanerretan gehien erabiltzen dena',
   'El fósforo-32 sirve para seguir moléculas en biología': 'Fosforo-32 biologian molekulak jarraitzeko balio du',
   'El potasio-40 está en tu cuerpo y en los plátanos': 'Potasio-40 zure gorputzean eta bananetan dago',
-  'El cobalto-60 se usa en radioterapia y para esterilizar material médico': 'Kobalto-60 erradioterapian eta material medikua esterilizatzeko erabiltzen da',
+  'El cobalto-60 se usa en radioterapia y para esterilizar material médico': 'Kobalto-60 erradioterapian eta esterilizazioan erabiltzen da',
   'El galio-68 se usa en escáneres PET': 'Galio-68 PET eskanerretan erabiltzen da',
   'El yodo-123 sirve para hacer imágenes del tiroides': 'Iodo-123 tiroidearen irudiak egiteko balio du',
   'El yodo-125 se usa en braquiterapia contra el cáncer': 'Iodo-125 minbiziaren aurkako brakiterapian erabiltzen da',

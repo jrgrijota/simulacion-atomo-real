@@ -398,7 +398,7 @@ window.I18N_GL = {
   'Lutecio': 'Lutecio',
   'Hafnio': 'Hafnio',
   'Tántalo': 'Tántalo',
-  'Wolframio': 'Wolframio',
+  'Wolframio': 'Volframio',
   'Renio': 'Renio',
   'Osmio': 'Osmio',
   'Iridio': 'Iridio',
