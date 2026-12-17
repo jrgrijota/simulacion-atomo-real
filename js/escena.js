@@ -36,12 +36,13 @@ function calcularEscena() {
     const movil = esMovil(), cambia = movil !== ESC_MOVIL;
     ESC_MOVIL = movil;
     LAY = movil ? {
-        W: 370, H: 1640, m: true, c1card: { x: 0, y: 0, w: 370, h: 470 }, c1: { x: 11.5, y: 6, s: 0.885 },
-        mod: { x: 0, y: 976, w: 370, h: 470, cx: 185, cy: 1152, r: 158 }, panel: { x: 0, y: 488, w: 370, h: 470 },
-        tabla: { x: 0, y: 1464, w: 370, h: 140 },
+        W: 370, H: 1684, m: true, c1card: { x: 0, y: 0, w: 370, h: 470 }, c1: { x: 11.5, y: 6, s: 0.885 },
+        mod: { x: 0, y: 976, w: 370, h: 514, yb: 1020, cx: 185, cy: 1196, r: 158 }, panel: { x: 0, y: 488, w: 370, h: 470 },
+        tabla: { x: 0, y: 1508, w: 370, h: 140 },
+        selloElem: { x: 55, y: 983, w: 260, h: 58, rot: -2 },
     } : {
         W: 1330, H: 680, m: false, card: { x: 0, y: 0, w: 1330, h: 540 }, c1: { x: 22, y: 0, s: 1 },
-        mod: { cx: 662, cy: 232, r: 182 }, panel: { x: 902, y: 24, w: 400, h: 492 }, tabla: { x: 0, y: 552, w: 1330, h: 128 },
+        mod: { cx: 662, cy: 242, r: 172 }, selloElem: { x: 452, y: 8, w: 300, h: 64, rot: -3 }, panel: { x: 902, y: 24, w: 400, h: 492 }, tabla: { x: 0, y: 552, w: 1330, h: 128 },
     };
     CV_W = LAY.W; CV_H = LAY.H;
     colocarMandos();
@@ -67,10 +68,10 @@ function colocarMandos() {
         colocarSobreLienzo($('menos-' + k), fil[i].menos, CV_W, CV_H);
         colocarSobreLienzo($('mas-' + k), fil[i].mas, CV_W, CV_H);
     });
-    const yV = m ? M.y + 412 : 486, yA = m ? M.y + 364 : 440;
+    const yV = m ? M.yb + 412 : 486, yA = m ? M.yb + 364 : 440;
     colocarSobreLienzo($('carril-vista'), { x: M.cx - (m ? 162 : 170), y: yV, w: m ? 324 : 340 }, CV_W, CV_H);
     colocarSobreLienzo($('carril-aumento'), { x: M.cx - (m ? 92 : 110), y: yA, w: m ? 254 : 282 }, CV_W, CV_H);
-    colocarSobreLienzo($('btn-esperar'), { x: M.cx + (m ? 66 : 112), y: m ? M.y + 360 : 434, w: m ? 96 : 96 }, CV_W, CV_H);
+    colocarSobreLienzo($('btn-esperar'), { x: M.cx + (m ? 66 : 112), y: m ? M.yb + 360 : 434, w: m ? 96 : 96 }, CV_W, CV_H);
     const T0 = LAY.tabla;
     colocarSobreLienzo($('tabla'), { x: T0.x, y: T0.y, w: T0.w }, CV_W, CV_H);
     colocarZoom();
@@ -513,10 +514,10 @@ function modeloMarco(g) {   // cierra el recorte; lo de fuera del disco
     const { M, cx, cy, r, m } = g;
     if (S.vista === 'ampliado') {
         marcoCerrar(cx, cy, r, i18n.t(m ? 'Modelo del átomo' : 'Modelo: así imaginamos el átomo'), m ? 14.5 : 16);
-        if (!puedeEsperar()) leyendaModelo(cx - (m ? 159 : 174), m ? M.y + 380 : 452, m);
+        if (!puedeEsperar()) leyendaModelo(cx - (m ? 159 : 174), m ? M.yb + 380 : 452, m);
     } else {
         marcoCerrar(cx, cy, r, i18n.t('A escala real: átomo de {nom}', { nom: nombreMin(S.p) }), m ? 14 : 16);
-        T(cx - (m ? 136 : 172), m ? M.y + 389 : 464, i18n.t('Aumento'), { fs: 14, c: THEME.textDim, sys: true, a: 'start' });
+        T(cx - (m ? 136 : 172), m ? M.yb + 389 : 464, i18n.t('Aumento'), { fs: 14, c: THEME.textDim, sys: true, a: 'start' });
     }
 }
 function cajaModelo(g) {   // rectángulo que ocupa el modelo (para sus lienzos auxiliares)
@@ -540,7 +541,7 @@ function dibujarModelo() {
         if (S.vista === 'ampliado') dibujarEmision(cx, cy, g.G, r);
         modeloMarco(g);
     }
-    if (S.vista === 'ampliado' && puedeEsperar()) dibujarReloj(cx, m ? g.M.y + 360 : 434, m);
+    if (S.vista === 'ampliado' && puedeEsperar()) dibujarReloj(cx, m ? g.M.yb + 360 : 434, m);
 }
 function capturarModelo() {
     const g = geoModelo(), b = cajaModelo(g), d = pixelDensity(), w = Math.ceil(b.w * d), h = Math.ceil(b.h * d);
@@ -759,8 +760,9 @@ function dibujarCapaA() { if (!LAY.m) card(0, 0, 1330, 540, 24); dibujarColumna1
 function dibujarCapaC() {
     dibujarPanel();
     if (S.sello && !S.zoomMapa) {
-        const c = LAY.c1, s = c.s, dt = millis() - S.sello.t0, op = dt < 7000 ? 1 : Math.max(0, 1 - (dt - 7000) / 900);
-        if (op > 0) grupo({ op }, () => selloEsc(c.x + 88 * s, c.y + 208 * s, S.sello.t, S.sello.sub, LAY.m, S.sello.t0));
+        // junto al dibujo del átomo, encima de su disco, para no tapar los contadores ni la casilla
+        const P = LAY.selloElem, dt = millis() - S.sello.t0, op = dt < 7000 ? 1 : Math.max(0, 1 - (dt - 7000) / 900);
+        if (op > 0) grupo({ op }, () => selloEsc(P.x, P.y, S.sello.t, S.sello.sub, LAY.m, S.sello.t0, P));
     }
     dibujarTabla();
     if (S.zoomMapa) dibujarMapaGrande();
