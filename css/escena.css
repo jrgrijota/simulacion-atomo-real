@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════
    ESCENA PROPIA DE «EL ÁTOMO POR DENTRO»
    Lo común (cabecera, carril, botones, paneles, retos, mandos sobre el
-   lienzo, móvil) está en css/escena-comun.css, que se carga antes.
+   lienzo, móvil) está en escena-comun.css (almacén común simulacion-comun/v1), que se carga antes.
 ════════════════════════════════════════════════════ */
 [hidden] { display: none !important; }
 .solo-movil-b { display: none !important; }
