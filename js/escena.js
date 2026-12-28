@@ -616,7 +616,9 @@ function dibujarColumna1() {
     const c = LAY.c1, s = c.s, X = (v) => c.x + v * s, Y = (v) => c.y + v * s, el = elem(S.p), A = S.p + S.n, q = S.p - S.e;
     if (LAY.m) card(LAY.c1card.x, LAY.c1card.y, LAY.c1card.w, LAY.c1card.h, 22);
     const ev = S.evento, nuevo = ev && (ev.tipo === 'elemento' || ev.tipo === 'des') && (millis() - ev.t0 < 6000);
-    T(X(12), Y(30), i18n.t('Casilla de la tabla periódica'), { fs: 13 * s, c: THEME.textDim, sys: true });
+    // que no se junte con «Así se escribe» (con la letra agrandada): si no cabe, se encoge lo justo
+    let fCas = 13 * s; while (fCas > 10.5 * s && anchoT(i18n.t('Casilla de la tabla periódica'), { fs: fCas, sys: true }) > X(244) - X(12)) fCas -= 0.25;
+    T(X(12), Y(30), i18n.t('Casilla de la tabla periódica'), { fs: fCas, c: THEME.textDim, sys: true });
     const brillo = nuevo ? Math.max(0, 1 - Math.max(0, millis() - ev.t0 - 3500) / 2500) : 0;
     const est = RETOS_ESCENA.datos.sellos['Z' + S.p];
     casillaD(X(12), Y(44), s, S.p, el.sim, nombre(S.p), brillo, est);
