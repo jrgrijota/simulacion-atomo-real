@@ -87,15 +87,16 @@ function pildoraTxt(cx, cy, txt, o = {}) {
     T(cx, cy + fs * 0.36, txt, { fs, w: o.w || 600, a: 'middle', c: o.c || THEME.textDim, sys: o.sys });
     return w;
 }
-function selloEsc(x, y, t, sub, m, t0) {
-    const w = m ? 260 : 310, h = m ? 68 : 80;
-    grupo({ x: x + w / 2, y: y + h / 2, rot: -5, s: salto(t0) }, () => {
+function selloEsc(x, y, t, sub, m, t0, o = {}) {
+    const w = o.w || (m ? 260 : 310), h = o.h || (m ? 68 : 80);
+    grupo({ x: x + w / 2, y: y + h / 2, rot: o.rot == null ? -5 : o.rot, s: salto(t0) }, () => {
         grupo({ x: -w / 2, y: -h / 2 }, () => {
             forma(R(3, 4, w, h, 10), { f: INK, op: 0.35 });
             forma(R(0, 0, w, h, 10), { f: CF.selloFondo, s: CF.sello, sw: 3.5 });
             forma(R(5, 5, w - 10, h - 10, 7), { s: CF.sello, sw: 1.2 });
-            TL(w / 2, m ? 31 : 37, t, { fs: caber(t, w - 24, { fs: m ? 20 : 24, w: 700 }), w: 700, a: 'middle', c: CF.sello, ls: 1.5 });
-            T(w / 2, m ? 53 : 62, sub, { fs: caber(sub, w - 22, { fs: m ? 13 : 15, w: 600 }), w: 600, a: 'middle', c: CF.sello });
+            const yT = h * (m ? 31 / 68 : 37 / 80), yS = h * (m ? 53 / 68 : 62 / 80);
+            TL(w / 2, yT, t, { fs: caber(t, w - 24, { fs: m ? 20 : 24, w: 700 }), w: 700, a: 'middle', c: CF.sello, ls: 1.5 });
+            T(w / 2, yS, sub, { fs: caber(sub, w - 22, { fs: m ? 13 : 15, w: 600 }), w: 600, a: 'middle', c: CF.sello });
         });
     });
 }
