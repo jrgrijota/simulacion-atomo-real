@@ -1,6 +1,11 @@
 // Traducció de la interfície al valencià, norma de l’AVL (s’usa amb ?lang=va). Vegeu js/i18n.js.
 // Partix del català (i18n-ca.js) adaptat al valencià; per a afegir textos, editeu este fitxer directament.
 window.I18N_VA = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
+  "Tabla": "Taula",
   "Simulación: Núcleo a escala, el viaje del átomo": "Simulació: El nucli a escala, el viatge de l'àtom",
   "Núcleo a escala": "El nucli a escala",
   "El viaje del átomo, salto a salto ×10": "El viatge de l'àtom, salt a salt ×10",

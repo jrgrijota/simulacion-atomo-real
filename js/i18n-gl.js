@@ -1,6 +1,11 @@
 // Traducciones al gallego de la interfaz. Se usan con ?lang=gl;
 // ver js/i18n.js. Clave: texto en español tal como aparece en el HTML o en el JS.
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
+  "Qué se ve": "Que se ve",
+  "Tabla": "Táboa",
   // Cabecera y título de la página
   'Simulación: Núcleo a escala, el viaje del átomo': 'Simulación: O núcleo a escala, a viaxe do átomo',
   'Núcleo a escala': 'O núcleo a escala',

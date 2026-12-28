@@ -1,6 +1,11 @@
 // Traducciones al catalán de la interfaz. Se usan con ?lang=ca;
 // ver js/i18n.js. Clave: texto en español tal como aparece en el HTML o en el JS.
 window.I18N_CA = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
+  "Tabla": "Taula",
   // Cabecera y título de la página
   'Simulación: Núcleo a escala, el viaje del átomo': 'Simulació: El nucli a escala, el viatge de l\'àtom',
   'Núcleo a escala': 'El nucli a escala',

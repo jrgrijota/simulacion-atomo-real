@@ -1,6 +1,11 @@
 // Traducciones al inglés (británico) de la interfaz. Se usan con ?lang=en;
 // ver js/i18n.js. Clave: texto en español tal como aparece en el HTML o en el JS.
 window.I18N_EN = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explanation",
+  "Qué se ve": "What you see",
+  "Tabla": "Table",
   // Cabecera y título de la página
   'Simulación: Núcleo a escala, el viaje del átomo': 'Simulation: The Nucleus to Scale – a journey into the atom',
   'Núcleo a escala': 'The nucleus to scale',
