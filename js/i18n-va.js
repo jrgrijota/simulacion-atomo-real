@@ -2,6 +2,7 @@
 // Partix del català (i18n-ca.js) adaptat al valencià; per a afegir textos, editeu este fitxer directament.
 window.I18N_VA = {
   // Pestañas del móvil girado
+  "Tabla periódica": "Taula periòdica",
   "Experimento": "Experiment",
   "Explicación": "Explicació",
   "Qué se ve": "Què es veu",

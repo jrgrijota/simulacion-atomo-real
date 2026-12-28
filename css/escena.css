@@ -59,6 +59,9 @@ body.mapa-ampliado .boton-cont { visibility: visible; }
 .casilla.pesado { position: absolute; margin: 0; width: calc(var(--u) * 68.3); height: calc(var(--u) * 23); top: calc(var(--u) * 38.4); }
 .casilla.pesado-au { left: calc(var(--u) * 292.7); }
 .casilla.pesado-u { left: calc(var(--u) * 371); }
+.tabla-estrecha .casilla.pesado { width: calc(var(--u) * 56); }
+.tabla-estrecha .casilla.pesado-au { left: calc(var(--u) * 300); }
+.tabla-estrecha .casilla.pesado-u { left: calc(var(--u) * 364); }
 body.theme-contrast .casilla { background: #000; color: #fff; border-color: #fff; }
 body.theme-contrast .casilla .cz { color: #ddd; }
 body.theme-contrast .casilla.activa { background: #ffff00; color: #000; }
