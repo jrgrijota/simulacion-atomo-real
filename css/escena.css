@@ -11,7 +11,7 @@ body .barra-sus { min-height: 54px; gap: 10px 12px; }
 body .barra-sus .sus-info { margin: 0 0 0 4px; font-size: .95rem; line-height: 1.3; min-width: 150px; flex: 1 1 260px; overflow: hidden; }
 body .barra-sus .sus-info strong, body .barra-sus .sus-info em { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body .barra-sus .sus-info strong { font-weight: 600; font-size: .98rem; color: var(--title); }
-body .barra-sus .sus-info em { font-style: normal; font-size: .88rem; color: var(--muted); }
+body .barra-sus .sus-info em { font-style: normal; font-size: .94rem; color: var(--muted); }
 .acciones-sim { display: flex; gap: 10px; margin-left: auto; }
 #btn-enlace[aria-expanded="true"] { border-color: var(--change); color: var(--change); background: var(--hundido); }
 

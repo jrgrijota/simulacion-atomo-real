@@ -1,6 +1,11 @@
 // Tradução da interface para o português do Brasil (usa-se com ?lang=pt). Veja js/i18n.js.
 // Para acrescentar textos, edite este arquivo diretamente: a chave é o texto em espanhol.
 window.I18N_PT = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicação",
+  "Qué se ve": "O que se vê",
+  "Tabla": "Tabela",
   "Simulación: Núcleo a escala, el viaje del átomo": "Simulação: Núcleo em escala, a viagem do átomo",
   "Núcleo a escala": "Núcleo em escala",
   "El viaje del átomo, salto a salto ×10": "A viagem do átomo, salto a salto ×10",
