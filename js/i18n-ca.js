@@ -2,6 +2,7 @@
 // ver js/i18n.js. Clave: texto en español tal como aparece en el HTML o en el JS.
 window.I18N_CA = {
   // Pestañas del móvil girado
+  "Tabla periódica": "Taula periòdica",
   "Experimento": "Experiment",
   "Explicación": "Explicació",
   "Qué se ve": "Què es veu",

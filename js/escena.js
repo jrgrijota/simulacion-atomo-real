@@ -644,7 +644,8 @@ function dibujarTabla() {
     if (THEME.fun) forma(R(Tb.x + 4, Tb.y + 5, Tb.w, Tb.h, 16), { f: INK, op: 0.55 });
     forma(R(Tb.x, Tb.y, Tb.w, Tb.h, 16), { f: THEME.paper, s: INK, sw: 3 });
     const cw = (Tb.w - 28) / 18, ch = (Tb.h - 20) / 4, gx = Tb.x + 14 + 2 * cw + 10, py = Tb.y + 10, ink = THEME.paperInk;
-    T(gx + 4, py + ch * 0.62, i18n.t('Tabla periódica · pulsa un elemento para construir su átomo neutro'), { fs: 15, w: 600, c: ink });
+    const estrecha = Tb.w < 900;   // pestaña «Tabla» del móvil girado: la tira a media anchura
+    T(gx + 4, py + ch * 0.62, estrecha ? i18n.t('Tabla periódica') : i18n.t('Tabla periódica · pulsa un elemento para construir su átomo neutro'), { fs: 15, w: 600, c: ink });
     T(gx + 4, py + ch * 1.62, i18n.t('Más pesados:'), { fs: 13.5, c: ink, sys: true, op: 0.8 });
     const ev = S.evento;
     if (ev && S.desde && S.desde[0] !== S.p) {
@@ -749,7 +750,7 @@ function setup() {
 const CAPAS = { A: null, C: null, clave: '', iguales: 0, lista: false };
 function claveCapas() {
     const ev = S.evento, sel = RETOS_ESCENA.datos.sellos;
-    return [i18n.lang, temaActual(), CV_W, CV_H, pixelDensity(), document.fonts ? document.fonts.status : '', LAY.m ? 1 : 0,
+    return [i18n.lang, temaActual(), CV_W, CV_H, pixelDensity(), document.fonts ? document.fonts.status : '', LAY.m ? 1 : 0, LAY.tabla ? LAY.tabla.w : 0,
         S.p, S.n, S.e, S.vista, S.modo, S.aumento, S.zoomLog.toFixed(3), S.zoomMapa ? 1 : 0, S.ultimo, S.reloj ? 1 : 0,
         ev ? ev.tipo + ev.t0 + (ev.soloE ? 1 : 0) + (ev.modo || '') : 0, S.desde ? S.desde.join(':') : '', S.sello ? S.sello.t0 : 0, sel['Z' + S.p] ? 1 : 0].join('|');
 }
@@ -1013,5 +1014,8 @@ window.LETRA_APAISADO = true;
 window.VISTAS_APAISADO = [
     { nombre: 'Experimento', x: 0, y: 0, w: 890, h: 546 },
     { nombre: 'Explicación', x: 890, y: 14, w: 440, h: 512 },
-    { nombre: 'Tabla', x: 0, y: 546, w: 1330, h: 134, letra: false },
+    // la tira de la tabla, a la mitad de ancho (casillas más estrechas): se lee al doble de tamaño
+    { nombre: 'Tabla', x: 0, y: 546, w: 706, h: 140,
+      entrar() { if (LAY && !LAY.m) { LAY.tabla = { x: 0, y: 552, w: 700, h: 128 }; colocarMandos(); $('tabla').classList.add('tabla-estrecha'); } },
+      salir() { $('tabla').classList.remove('tabla-estrecha'); calcularEscena(); } },
 ];
